@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { onMessageListener, requestPermissionAndToken } from "../firebase";
 import { useSelector } from "react-redux";
@@ -11,17 +10,27 @@ interface INotificationPayload {
 const BACKEND_URL = "http://localhost:3000/api/notification/register";
 
 const NotificationSetup: React.FC = () => {
-  const { user } = useSelector((state: RootState) => state.auth); 
+  const { user } = useSelector((state: RootState) => state.auth);
   const [status, setStatus] = useState<string>("Awaiting token generation...");
   const [notifications, setNotifications] = useState<INotificationPayload[]>([]);
 
+  // Foreground notifications
   useEffect(() => {
-    // Listen for incoming messages
     onMessageListener()
-      .then((payload) => {
-        console.log("FCM message received:", payload);
+      .then((payload: any) => {
+        console.log("FCM message received in foreground:", payload);
+
+        // Store in React state
         setNotifications((prev) => [...prev, payload as INotificationPayload]);
         setStatus(`New notification: ${payload.notification?.title}`);
+
+        // Show system popup
+        if (Notification.permission === "granted") {
+          new Notification(payload.notification?.title || "Todo Reminder", {
+            body: payload.notification?.body || "You have a task update",
+            icon: "/logo192.png",
+          });
+        }
       })
       .catch((err) => console.log("Message listener error", err));
   }, []);
@@ -41,10 +50,10 @@ const NotificationSetup: React.FC = () => {
       await fetch(BACKEND_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: currentToken, userId: user.id }), 
+        body: JSON.stringify({ token: currentToken, userId: user.id }),
       });
 
-      setStatus("Token registered with backend ");
+      setStatus("Token registered with backend");
     } else {
       setStatus("No token received. Permission blocked?");
     }
@@ -52,7 +61,7 @@ const NotificationSetup: React.FC = () => {
 
   useEffect(() => {
     requestTokenAndRegister();
-  }, [user?.id]); 
+  }, [user?.id]);
 
   return null; 
 };

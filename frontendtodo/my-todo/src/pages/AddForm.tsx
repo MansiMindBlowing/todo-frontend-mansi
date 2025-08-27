@@ -19,6 +19,8 @@ const AddForm: React.FC<TaskFormProps> = ({ onCancel, initialData }) => {
     const [description, setDescription] = useState(initialData?.desc || '');
     const [priority, setPriority] = useState(initialData?.priority || '');
     const [status, setStatus] = useState(initialData?.status || '');
+    const [expectedCompletion, setExpectedCompletion] = useState(initialData?.expected_completion || "");
+
 
     useEffect(() => {
         if (initialData) {
@@ -26,11 +28,13 @@ const AddForm: React.FC<TaskFormProps> = ({ onCancel, initialData }) => {
             setDescription(initialData.desc);
             setPriority(initialData.priority);
             setStatus(initialData.status);
+             setExpectedCompletion(initialData.expected_completion || "");
         } else {
             setTitle('');
             setDescription('');
             setPriority('');
             setStatus('');
+              setExpectedCompletion("");
         }
     }, [initialData]);
 
@@ -47,7 +51,8 @@ const AddForm: React.FC<TaskFormProps> = ({ onCancel, initialData }) => {
             title,
             desc: description,
             priority,
-            status
+            status,
+              expected_completion: expectedCompletion,
         };
 
        
@@ -155,6 +160,25 @@ const AddForm: React.FC<TaskFormProps> = ({ onCancel, initialData }) => {
                     </select>
                 </div>
             </div>
+
+                        <div className="mb-4">
+  <label
+    htmlFor="expected_completion"
+    className="block text-sm font-medium text-gray-700"
+  >
+    Due Date
+  </label>
+  <input
+    type="datetime-local"
+    id="expected_completion"
+    value={expectedCompletion}
+    onChange={(e) => setExpectedCompletion(e.target.value)}
+    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+  />
+</div>
+
+
+
             <div className='flex gap-2 justify-end'>
                 <Button type='button' onClick={onCancel}>
                     Cancel
