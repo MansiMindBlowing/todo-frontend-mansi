@@ -1,13 +1,6 @@
-
-
-
 import { MdEdit } from "react-icons/md";
 import Chip from "./Chip";
 import { FaDeleteLeft } from "react-icons/fa6";
-
-
-
-
 interface ToDoItemProps {
     todo: any;
     onEdit: () => void;
@@ -42,7 +35,7 @@ const ToDoItem: React.FC<ToDoItemProps> = ({ todo, onEdit, onDelete, onUpdate}) 
     };
 
     return (
-        <div className="w-full p-4 bg-white rounded-lg shadow-md border border-gray-200">
+        <div className="w-full p-6 bg-white rounded-2xl shadow-[0px_4px_0px_0px_rgba(0,_0,_0,_0.2)] border border-gray-200">
             <div className="w-full flex flex-col items-start justify-between p-4">
                 <h3 className={`text-lg font-bold ${todo.status === "done" ? 'line-through':''}`}>{todo.title}</h3>
                 <p className={`text-gray-600 ${todo.status === "done"?"line-through":""}`}>{todo.desc}</p>

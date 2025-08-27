@@ -2,11 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import type { RootState, AppDispatch } from "../redux/store";
 import { fetchTodosStart, fetchTodosSuccess, fetchTodosFailure, type Todo, deleteTodo } from "../features/todo/todoSlice";
-// import { FaEdit, FaTrash } from "react-icons/fa";
-// import { FaDeleteLeft } from "react-icons/fa6";
-// import { MdEdit } from "react-icons/md";
 import { updateTodo } from '../features/todo/todoSlice'
-
 import Modal from "../components/Modal";
 import Button from "../../constants/Button";
 import AddForm from "./AddForm";
@@ -14,6 +10,7 @@ import ToDoFilters from "../components/TodoFilters";
 import Navbar from "../components/Nabvar";
 import ToDoItem from "../components/TodoItems";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { toast } from "react-toastify";
 
 
 
@@ -29,12 +26,17 @@ const TodoDetails = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { todos, loading, error } = useSelector((state: RootState) => state.todos);
   const token = useSelector((state: RootState) => state.auth.token);
-  // const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
   const [page, setPage] = useState(1)
   const [totalTodos, setTotalTodos] = useState(0);
 
-  const totalPages = Math.ceil(totalTodos/itemsPerPage);
+  const totalPages = Math.ceil(totalTodos / itemsPerPage);
+
+   useEffect(() => {
+    setPage(1);
+  }, [searchQuery, statusFilter, priorityFilter]);
+
+
   useEffect(() => {
     const fetchTodos = async () => {
       if (!token) return;
@@ -66,14 +68,16 @@ const TodoDetails = () => {
         }
 
         const data: { todos: Todo[], total: number } = await response.json();
+
         dispatch(fetchTodosSuccess(data.todos));
         setTotalTodos(data.total);
+        
       } catch (err) {
         console.error("Error fetching todos:", err);
         dispatch(fetchTodosFailure((err as Error).message));
+        toast.error(`Error fetching todos: ${(err as Error).message}`); 
       }
     };
-
     fetchTodos();
   }, [dispatch, token, searchQuery, statusFilter, priorityFilter, page]);
 
@@ -81,7 +85,6 @@ const TodoDetails = () => {
     if (!selectedTodo || !token) return;
 
     try {
-
       const response = await fetch(`http://localhost:3000/api/todos/${selectedTodo.id}`, {
         method: "DELETE",
         headers: {
@@ -98,21 +101,19 @@ const TodoDetails = () => {
       dispatch(deleteTodo(selectedTodo.id));
       setIsDeleteModalOpen(false);
       setSelectedTodo(null);
+      toast.success(`'${selectedTodo.title}' deleted successfully!`);
     } catch (error) {
       console.error("Failed to delete task:", error);
+      toast.error(`Failed to delete task: ${(error as Error).message}`);
 
     }
   };
 
 
   const handleUpdateTodo = async (id: string, updatedData: Partial<Todo>) => {
-
-    if (!token) {
-      return;
-    }
+    if (!token) return;
 
     try {
-
       const response = await fetch(`http://localhost:3000/api/todos/${id}`, {
         method: 'PATCH',
         headers: {
@@ -128,14 +129,17 @@ const TodoDetails = () => {
 
       dispatch(updateTodo({ id: id, updatedData: updatedData }));
       setPage(page);
+      toast.success('Task updated successfully!');
 
     } catch (error) {
       console.error('Failed to update task:', error);
+      toast.error(`Failed to update task: ${(error as Error).message}`); 
+      
     }
   };
 
-  const paginate = (pageNumber: number)=>{
-    if(pageNumber>=1 && pageNumber<=totalPages){
+  const paginate = (pageNumber: number) => {
+    if (pageNumber >= 1 && pageNumber <= totalPages) {
       setPage(pageNumber)
     }
   }
@@ -144,17 +148,17 @@ const TodoDetails = () => {
 
     <>
       <Navbar />
-      <div className="min-h-screen bg-gray-50 font-inter text-gray-800">
+      <div className="min-h-screen bg-amber-200 font-inter text-gray-800">
 
 
 
-        <div className="min-h-screen bg-gray-100 font-inter text-gray-800 p-8 ">
+        <div className="min-h-screen bg-white font-inter text-gray-800 p-8 ">
 
           <div className="px-30 py-10">
 
             <div className="flex justify-between items-center mb-8">
               <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">My Todos</h1>
-              <Button onClick={() => setIsAddModalOpen(true)} className="flex items-center space-x-2 bg-blue-800 text-white" >
+              <Button onClick={() => setIsAddModalOpen(true)} className="flex items-center space-x-2 bg-blue-800 text-white rounded-2xl" >
                 <span className="text-2xl">+</span>
                 <span>Add Todo</span>
               </Button>
@@ -193,7 +197,7 @@ const TodoDetails = () => {
                   <ToDoItem
                     key={todo.id}
                     todo={todo}
-                    onEdit={() => { setSelectedTodo(todo); setIsEditModalOpen(true)}}
+                    onEdit={() => { setSelectedTodo(todo); setIsEditModalOpen(true) }}
                     onDelete={() => { setSelectedTodo(todo); setIsDeleteModalOpen(true) }}
                     onUpdate={handleUpdateTodo} />
                 ))}
@@ -202,33 +206,33 @@ const TodoDetails = () => {
               !loading && <p className="text-center text-gray-500">No todos found.</p>
             )}
 
-                  {!loading && totalTodos > itemsPerPage && (
-                            <div className="flex justify-center items-center mt-6 space-x-2">
-                                <button
-                                    onClick={() => paginate(page - 1)}
-                                    disabled={page === 1}
-                                    className={`p-2 rounded-full transition-colors duration-200 ${page === 1 ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-blue-800 text-white hover:bg-blue-600'}`}
-                                >
-                                    <FaChevronLeft />
-                                </button>
-                                {[...Array(totalPages).keys()].map(number => (
-                                    <button
-                                        key={number + 1}
-                                        onClick={() => paginate(number + 1)}
-                                        className={`px-4 py-2 rounded-full font-semibold transition-colors duration-200 ${number + 1 === page ? 'bg-blue-800 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
-                                    >
-                                        {number + 1}
-                                    </button>
-                                ))}
-                                <button
-                                    onClick={() => paginate(page + 1)}
-                                    disabled={page === totalPages}
-                                    className={`p-2 rounded-full transition-colors duration-200 ${page === totalPages ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-blue-800 text-white hover:bg-blue-600'}`}
-                                >
-                                    <FaChevronRight />
-                                </button>
-                            </div>
-                        )}
+            {!loading && totalTodos > itemsPerPage && (
+              <div className="flex justify-center items-center mt-6 space-x-2">
+                <button
+                  onClick={() => paginate(page - 1)}
+                  disabled={page === 1}
+                  className={`p-2 rounded-full transition-colors duration-200 ${page === 1 ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-blue-800 text-white hover:bg-blue-600'}`}
+                >
+                  <FaChevronLeft />
+                </button>
+                {[...Array(totalPages).keys()].map(number => (
+                  <button
+                    key={number + 1}
+                    onClick={() => paginate(number + 1)}
+                    className={`px-4 py-2 rounded-full font-semibold transition-colors duration-200 ${number + 1 === page ? 'bg-blue-800 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
+                  >
+                    {number + 1}
+                  </button>
+                ))}
+                <button
+                  onClick={() => paginate(page + 1)}
+                  disabled={page === totalPages}
+                  className={`p-2 rounded-full transition-colors duration-200 ${page === totalPages ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-blue-800 text-white hover:bg-blue-600'}`}
+                >
+                  <FaChevronRight />
+                </button>
+              </div>
+            )}
 
             <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title="Add New Task">
               <AddForm onCancel={() => setIsAddModalOpen(false)} />

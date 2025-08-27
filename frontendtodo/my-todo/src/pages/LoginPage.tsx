@@ -88,7 +88,7 @@ const LoginPage = () => {
                         <div className="relative">
                             <Input
                                 label="Password"
-                                type = "password"
+                                // type = "password"
                                 name="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}

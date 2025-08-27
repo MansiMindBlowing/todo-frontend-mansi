@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../redux/store";
-import {toast} from "react-toastify";
+// import {toast} from "react-toastify";
+import toast from 'react-hot-toast';
 interface invitePageProps {
     onCancel: () => void;
 }
 
 const InvitePage: React.FC<invitePageProps> = ({ onCancel }) => {
     const token = useSelector((state: RootState) => state.auth.token);
+    
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -42,10 +44,19 @@ const InvitePage: React.FC<invitePageProps> = ({ onCancel }) => {
                 toast.error("Failed to sent invitation")
                 throw new Error("failed to invite user")
             }
+             if (response.ok) {
+              toast.success("Email sent successfully!");
+            }
+            if (!response.ok) {
+               
+                toast.error("Failed to sent invitation")
+                throw new Error("failed to invite user")
+            }
             console.log("user invited yeahhhh!!");
 
         } catch (error) {
             console.error("error in creating user", error);
+            toast.error("An error occurred while inviting the user.");
 
         }
     };

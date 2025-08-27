@@ -5,7 +5,7 @@ import type { Todo } from '../features/todo/todoSlice';
 import type { RootState } from "../redux/store";
 import Button from '../../constants/Button';
 // import { MdDescription } from 'react-icons/md';
-
+import toast from 'react-hot-toast'; 
 
 interface TaskFormProps {
     onCancel: () => void;
@@ -39,6 +39,7 @@ const AddForm: React.FC<TaskFormProps> = ({ onCancel, initialData }) => {
 
         if (!token) {
             console.error("Authentication token is missing. Please log in.");
+             toast.error('Authentication token is missing. Please log in.');
             return;
         }
 
@@ -64,10 +65,12 @@ const AddForm: React.FC<TaskFormProps> = ({ onCancel, initialData }) => {
 
                 if (!response.ok) {
                     throw new Error("Failed to update todo");
+                    
                 }
 
                 const updatedTodo: Todo = await response.json();
                 dispatch(updateTodo({ id: updatedTodo.id, updatedData: updatedTodo }));
+                 toast.success('Task updated successfully!');
             } else {
 
                 const response = await fetch("http://localhost:3000/api/todos", {
@@ -85,10 +88,12 @@ const AddForm: React.FC<TaskFormProps> = ({ onCancel, initialData }) => {
 
                 const addedTodo: Todo = await response.json();
                 dispatch(addTodo(addedTodo));
+                 toast.success('Task added successfully!'); 
             }
             onCancel();
         } catch (error) {
             console.error(`Failed to ${initialData ? 'update' : 'add'} task:`, error);
+             toast.error(`Failed to ${initialData ? 'update' : 'add'} task: ${(error as Error).message}`);
         }
     }
 
