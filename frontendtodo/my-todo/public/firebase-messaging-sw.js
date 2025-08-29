@@ -32,10 +32,10 @@ messaging.onBackgroundMessage((payload) => {
   console.log("[firebase-messaging-sw.js] Received background message ", payload);
 
   const notificationTitle = payload.notification?.title || "Todo Buddy";
-  const notificationOptions = {
-    body: payload.notification?.body || "You have a new notification.",
-    icon: "/logo192.png", 
-  };
+ const notificationOptions = {
+  body: payload.notification?.body || "You have a new notification.",
+  icon: payload.webpush.notification.icon || "/logo192.png", // Get icon from the payload
+};
 
   self.registration.showNotification(notificationTitle, notificationOptions);
 });

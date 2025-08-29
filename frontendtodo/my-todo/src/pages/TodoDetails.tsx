@@ -11,6 +11,7 @@ import Navbar from "../components/Nabvar";
 import ToDoItem from "../components/TodoItems";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
+import TodoSkeleton from "../components/TodoSkeleton";
 
 
 
@@ -68,7 +69,7 @@ const TodoDetails = () => {
         }
 
         const data: { todos: Todo[], total: number } = await response.json();
-
+          await new Promise((resolve) => setTimeout(resolve, 600));
         dispatch(fetchTodosSuccess(data.todos));
         setTotalTodos(data.total);
         
@@ -173,7 +174,7 @@ const TodoDetails = () => {
 
             {error && <p className="text-center text-red-500">{error}</p>}
 
-            {!loading && todos.length > 0 ? (
+            {/* {!loading && todos.length > 0 ? (
               <div className="flex flex-col gap-3 ">
                 {todos.map((todo) => (
                   // <div key={todo.id} className="w-full p-3 bg-white rounded-lg shadow">
@@ -204,7 +205,33 @@ const TodoDetails = () => {
               </div>
             ) : (
               !loading && <p className="text-center text-gray-500">No todos found.</p>
-            )}
+            )} */}
+
+            {loading && (
+  <div className="flex flex-col gap-3">
+    {[...Array(3)].map((_, i) => (
+      <TodoSkeleton key={i} />
+    ))}
+  </div>
+)}
+
+{error && <p className="text-center text-red-500">{error}</p>}
+
+{!loading && todos.length > 0 ? (
+  <div className="flex flex-col gap-3 ">
+    {todos.map((todo) => (
+      <ToDoItem
+        key={todo.id}
+        todo={todo}
+        onEdit={() => { setSelectedTodo(todo); setIsEditModalOpen(true) }}
+        onDelete={() => { setSelectedTodo(todo); setIsDeleteModalOpen(true) }}
+        onUpdate={handleUpdateTodo} />
+    ))}
+  </div>
+) : (
+  !loading && <p className="text-center text-gray-500">No todos found.</p>
+)}
+
 
             {!loading && totalTodos > itemsPerPage && (
               <div className="flex justify-center items-center mt-6 space-x-2">

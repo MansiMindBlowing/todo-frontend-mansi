@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getMessaging, getToken, onMessage } from "firebase/messaging";
+import toast from 'react-hot-toast';
 
 
 const firebaseConfig = {
@@ -52,10 +53,28 @@ export const requestPermissionAndToken = async () => {
 };
 
 
+// export const onMessageListener = () =>
+//   new Promise((resolve) => {
+//     onMessage(messaging, (payload) => {
+//       console.log("Foreground message received:", payload);
+//       resolve(payload);
+//     });
+//   });
+
 export const onMessageListener = () =>
   new Promise((resolve) => {
     onMessage(messaging, (payload) => {
       console.log("Foreground message received:", payload);
+      
+      const notificationBody = payload.notification?.body || "You have a new update.";
+      
+      
+      toast.info(notificationBody, {
+        position: "top-right",
+        autoClose: 5000,
+        
+      });
+
       resolve(payload);
     });
   });

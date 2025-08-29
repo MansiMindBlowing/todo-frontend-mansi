@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { onMessageListener, requestPermissionAndToken } from "../firebase";
 import { useSelector } from "react-redux";
 import type { RootState } from "../redux/store";
-
+import toast from 'react-hot-toast';
 interface INotificationPayload {
   notification: { title: string; body: string };
 }
@@ -22,13 +22,19 @@ const NotificationSetup: React.FC = () => {
 
         // Store in React state
         setNotifications((prev) => [...prev, payload as INotificationPayload]);
-        setStatus(`New notification: ${payload.notification?.title}`);
+        const notificationTitle  = payload.notification?.title || "Todo Reminder";
+        const notificationBody = payload.notification?.body || "You have a task update";
 
-        // Show system popup
-        if (Notification.permission === "granted") {
-          new Notification(payload.notification?.title || "Todo Reminder", {
-            body: payload.notification?.body || "You have a task update",
-            icon: "/logo192.png",
+        toast(notificationBody, {
+          position: "top-right",
+          // Add other toast options here as needed
+        });
+
+        setStatus(`New notification: ${notificationTitle}`);
+         if (Notification.permission === "granted") {
+          new Notification(notificationTitle, {
+            body: notificationBody,
+            icon: "/logo192.png", // Or the icon from payload.webpush.notification.icon
           });
         }
       })
